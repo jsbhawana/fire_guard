@@ -1,0 +1,44 @@
+# ============================================================
+# FireGuard Project — .gitignore
+# ============================================================
+
+# Flutter / Dart
+fire_guard/.dart_tool/
+fire_guard/build/
+fire_guard/.flutter-plugins
+fire_guard/.flutter-plugins-dependencies
+fire_guard/.packages
+fire_guard/.pub-cache/
+fire_guard/.pub/
+fire_guard/pubspec.lock
+
+# Android
+fire_guard/android/.gradle/
+fire_guard/android/local.properties
+fire_guard/android/key.properties
+*.jks
+*.keystore
+
+# iOS / macOS
+fire_guard/ios/Pods/
+fire_guard/ios/.symlinks/
+fire_guard/macos/Pods/
+fire_guard/macos/.symlinks/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.suo
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+debug.log
