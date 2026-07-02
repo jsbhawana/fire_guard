@@ -15,6 +15,11 @@ class FireGuardController extends ChangeNotifier {
   int _smokeAlarm = 200;
   int _smokeWarn = 100;
 
+  // Theme & Profile preferences
+  bool _isDarkMode = true;
+  String _userName = 'Bhawana joshi';
+  String _userEmail = 'joshibhawana876@gmail.com';
+
   // Sensor Values
   double _temperature = 25.4;
   double _humidity = 44.0;
@@ -81,6 +86,9 @@ class FireGuardController extends ChangeNotifier {
   String get esp32IpAddress => _esp32Service.ipAddress;
   List<Map<String, dynamic>> get incidentLogs => List.unmodifiable(_incidentLogs);
   List<double> get timelineData => _timelineData;
+  bool get isDarkMode => _isDarkMode;
+  String get userName => _userName;
+  String get userEmail => _userEmail;
 
   String get formattedUptime {
     final int hours = _uptimeSeconds ~/ 3600;
@@ -108,6 +116,9 @@ class FireGuardController extends ChangeNotifier {
       _tempWarn = prefs.getDouble('tempWarn') ?? 45.0;
       _smokeAlarm = prefs.getInt('smokeAlarm') ?? 200;
       _smokeWarn = prefs.getInt('smokeWarn') ?? 100;
+      _isDarkMode = prefs.getBool('isDarkMode') ?? true;
+      _userName = prefs.getString('userName') ?? 'Bhawana joshi';
+      _userEmail = prefs.getString('userEmail') ?? 'joshibhawana876@gmail.com';
       
       final savedIp = prefs.getString('esp32Ip') ?? '';
       _esp32Service.ipAddress = savedIp;
@@ -155,6 +166,13 @@ class FireGuardController extends ChangeNotifier {
     } catch (e) {
       debugPrint("Error saving logs: $e");
     }
+  }
+
+  /// Purge all incident logs
+  Future<void> clearLogs() async {
+    _incidentLogs.clear();
+    await _saveLogs();
+    notifyListeners();
   }
 
   /// Start the uptime ticker (1-second intervals)
@@ -318,6 +336,32 @@ class FireGuardController extends ChangeNotifier {
     saveSettings();
     _analyzeReadings();
     notifyListeners();
+  }
+
+  /// Toggle application theme mode
+  Future<void> toggleTheme() async {
+    _isDarkMode = !_isDarkMode;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('isDarkMode', _isDarkMode);
+    } catch (e) {
+      debugPrint("Failed saving theme: $e");
+    }
+  }
+
+  /// Update user profile data
+  Future<void> updateProfile({required String name, required String email}) async {
+    _userName = name;
+    _userEmail = email;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('userName', name);
+      await prefs.setString('userEmail', email);
+    } catch (e) {
+      debugPrint("Failed saving profile details: $e");
+    }
   }
 
   /// Toggle suppression state (Armed <-> Disarmed)

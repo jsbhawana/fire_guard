@@ -14,14 +14,19 @@ class TimelineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Container(
       height: 160,
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF161920),
+        color: isDark ? const Color(0xFF11161D) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF2D323E), width: 1),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +34,7 @@ class TimelineChart extends StatelessWidget {
           Text(
             'Timeline Tracker',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.4),
+              color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4),
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -41,6 +46,7 @@ class TimelineChart extends StatelessWidget {
                 data: data,
                 warnThreshold: warnThreshold,
                 alarmThreshold: alarmThreshold,
+                isDark: isDark,
               ),
               child: Container(),
             ),
@@ -55,11 +61,13 @@ class _ChartPainter extends CustomPainter {
   final List<double> data;
   final double warnThreshold;
   final double alarmThreshold;
+  final bool isDark;
 
   _ChartPainter({
     required this.data,
     required this.warnThreshold,
     required this.alarmThreshold,
+    required this.isDark,
   });
 
   @override
@@ -87,7 +95,6 @@ class _ChartPainter extends CustomPainter {
 
     // Helper to map a sensor value to Y coordinate
     double getY(double val) {
-      // Y-axis is inverted in canvas: 0 is top, height is bottom
       final ratio = (val - minVal) / valueRange;
       return height - (ratio * height);
     }
@@ -100,7 +107,7 @@ class _ChartPainter extends CustomPainter {
 
     // 1. Draw Threshold Dotted Lines
     final Paint dottedPaint = Paint()
-      ..color = Colors.white.withOpacity(0.12)
+      ..color = isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.08)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -150,7 +157,7 @@ class _ChartPainter extends CustomPainter {
 
     // 4. Draw the red line on top
     final Paint linePaint = Paint()
-      ..color = const Color(0xFFE53935) // High-contrast Red
+      ..color = const Color(0xFFFF7E29) // Theme primary orange color
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -163,11 +170,11 @@ class _ChartPainter extends CustomPainter {
     final Offset currentReadingPoint = Offset(getX(lastIndex), getY(data[lastIndex]));
     
     final Paint glowPaint = Paint()
-      ..color = const Color(0xFFFF5252).withOpacity(0.3)
+      ..color = const Color(0xFFFF7E29).withOpacity(0.3)
       ..style = PaintingStyle.fill;
     
     final Paint corePaint = Paint()
-      ..color = const Color(0xFFFF5252)
+      ..color = const Color(0xFFFF7E29)
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(currentReadingPoint, 7, glowPaint);
@@ -178,6 +185,7 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _ChartPainter oldDelegate) {
     return oldDelegate.data != data || 
            oldDelegate.warnThreshold != warnThreshold || 
-           oldDelegate.alarmThreshold != alarmThreshold;
+           oldDelegate.alarmThreshold != alarmThreshold ||
+           oldDelegate.isDark != isDark;
   }
 }

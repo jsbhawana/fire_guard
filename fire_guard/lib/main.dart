@@ -27,63 +27,84 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FireGuard Control Panel',
-      debugShowCheckedModeBanner: false,
+    final controller = Provider.of<FireGuardController>(context);
+    
+    // Core theme data builder helper
+    ThemeData buildThemeData(Brightness brightness) {
+      final isDark = brightness == Brightness.dark;
       
-      // Premium Dark Theme styling matching the design layout
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0F1115),
-        primaryColor: const Color(0xFFFF5252),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFFFF5252),
-          secondary: Color(0xFFFF5252),
-          surface: Color(0xFF161920),
-          error: Color(0xFFFF5252),
+      const primaryColor = Color(0xFFFF7E29);
+      final scaffoldBg = isDark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC);
+      final surfaceColor = isDark ? const Color(0xFF11161D) : Colors.white;
+      final borderColor = isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0);
+      final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+      final textSecondaryColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+      
+      return ThemeData(
+        brightness: brightness,
+        scaffoldBackgroundColor: scaffoldBg,
+        primaryColor: primaryColor,
+        colorScheme: isDark
+            ? ColorScheme.dark(
+                primary: const Color(0xFFFF7E29),
+                secondary: const Color(0xFFF5511E),
+                surface: surfaceColor,
+                error: const Color(0xFFEF5350),
+              )
+            : ColorScheme.light(
+                primary: const Color(0xFFFF7E29),
+                secondary: const Color(0xFFF5511E),
+                surface: surfaceColor,
+                error: const Color(0xFFD32F2F),
+              ),
+        
+        fontFamily: 'Roboto',
+        textTheme: TextTheme(
+          titleLarge: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+          bodyLarge: TextStyle(color: textColor),
+          bodyMedium: TextStyle(color: textSecondaryColor),
         ),
         
-        // Premium Typography and component sizing
-        fontFamily: 'Roboto', // Default clean font
-        textTheme: const TextTheme(
-          titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          bodyLarge: TextStyle(color: Colors.white),
-          bodyMedium: TextStyle(color: Colors.grey),
-        ),
-        
-        // Input decoration theme
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFF161920),
+          fillColor: isDark ? const Color(0xFF161B22) : const Color(0xFFF1F5F9),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFF2D323E)),
+            borderSide: BorderSide(color: borderColor),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFFFF5252), width: 1.5),
+            borderSide: const BorderSide(color: primaryColor, width: 1.5),
           ),
-          labelStyle: const TextStyle(color: Colors.grey),
-          prefixIconColor: Colors.grey[500],
-          suffixIconColor: Colors.grey[500],
+          labelStyle: TextStyle(color: textSecondaryColor),
+          hintStyle: TextStyle(color: textSecondaryColor.withOpacity(0.6)),
+          prefixIconColor: textSecondaryColor,
+          suffixIconColor: textSecondaryColor,
         ),
         
-        // Checkbox theme
         checkboxTheme: CheckboxThemeData(
           fillColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.selected)) {
-              return const Color(0xFFFF5252);
+              return primaryColor;
             }
             return Colors.transparent;
           }),
-          side: const BorderSide(color: Color(0xFF2D323E), width: 1.5),
+          side: BorderSide(color: borderColor, width: 1.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
-      ),
+      );
+    }
+
+    return MaterialApp(
+      title: 'FireGuard Control Panel',
+      debugShowCheckedModeBanner: false,
+      theme: buildThemeData(Brightness.light),
+      darkTheme: buildThemeData(Brightness.dark),
+      themeMode: controller.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       
       // Routing table
       initialRoute: '/splash',

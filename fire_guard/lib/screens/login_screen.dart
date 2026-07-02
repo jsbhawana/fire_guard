@@ -18,11 +18,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController(text: 'admin@fireguard.local');
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _nameController = TextEditingController();
   
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _rememberMe = false;
-  bool _isAdminSelected = true;
   bool _isSigningIn = false;
   bool _isSignUpMode = false;
 
@@ -31,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -42,21 +42,26 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       barrierDismissible: !isConnecting,
       builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1E222B),
+              backgroundColor: isDark ? const Color(0xFF161920) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2D323E)),
+                side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.wifi_find, color: Color(0xFFFF5252)),
+                  const Icon(Icons.wifi_find, color: Color(0xFFFF7E29)),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Pair ESP32 Device',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -66,37 +71,29 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     'Enter the IP address of your ESP32 module on the local Wi-Fi network.',
-                    style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                    style: TextStyle(
+                      color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: ipController,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.settings_ethernet, color: Color(0xFFFF5252)),
+                      prefixIcon: const Icon(Icons.settings_ethernet, color: Color(0xFFFF7E29)),
                       hintText: 'e.g. 192.168.1.15',
-                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
-                      filled: true,
-                      fillColor: const Color(0xFF13161C),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF2D323E)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFFFF5252)),
-                      ),
+                      fillColor: isDark ? const Color(0xFF0F1115) : const Color(0xFFF1F5F9),
                     ),
                     keyboardType: TextInputType.text,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Leave blank to run in Simulation Mode.',
-                    style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 11),
+                    style: TextStyle(
+                      color: isDark ? Colors.white.withOpacity(0.4) : const Color(0xFF94A3B8),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -107,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF5252),
+                    backgroundColor: const Color(0xFFFF7E29),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -118,7 +115,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             isConnecting = true;
                           });
                           
-                          // Run connection check
                           final bool connected = await controller.setEsp32Ip(ipController.text);
                           
                           if (context.mounted) {
@@ -161,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final confirmPasswordController = TextEditingController();
     final dialogFormKey = GlobalKey<FormState>();
 
-    int currentStep = 1; // 1: Email, 2: OTP, 3: Reset Password
+    int currentStep = 1; 
     String generatedOtp = '';
     String verifiedEmail = '';
     bool isLoading = false;
@@ -171,17 +167,18 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1E222B),
+              backgroundColor: isDark ? const Color(0xFF161920) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2D323E)),
+                side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.lock_reset, color: Color(0xFFFF5252)),
+                  const Icon(Icons.lock_reset, color: Color(0xFFFF7E29)),
                   const SizedBox(width: 12),
                   Text(
                     currentStep == 1
@@ -189,7 +186,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         : currentStep == 2
                             ? 'Verify Email'
                             : 'Reset Password',
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -227,16 +228,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (currentStep == 1) ...[
                         Text(
                           'Enter your registered Gmail account to recover your password.',
-                          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                          style: TextStyle(
+                            color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: emailController,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.email_outlined, color: Colors.grey),
+                            prefixIcon: const Icon(Icons.email_outlined),
                             hintText: 'user@gmail.com',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                            fillColor: isDark ? const Color(0xFF0F1115) : const Color(0xFFF1F5F9),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -251,16 +255,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       ] else if (currentStep == 2) ...[
                         Text(
                           'A 6-digit recovery code has been sent to:\n$verifiedEmail',
-                          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                          style: TextStyle(
+                            color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 8),
-                        // Simulated Gmail verification code banner
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0D47A1).withOpacity(0.2),
+                            color: const Color(0xFF0D47A1).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF1976D2).withOpacity(0.4)),
+                            border: Border.all(color: const Color(0xFF1976D2).withOpacity(0.3)),
                           ),
                           child: Row(
                             children: [
@@ -272,12 +278,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                   children: [
                                     const Text(
                                       'Simulated Gmail Inbox Notification:',
-                                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF42A5F5),
+                                      ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       'Verification code: $generatedOtp',
-                                      style: const TextStyle(color: Color(0xFF90CAF9), fontSize: 13, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -288,14 +301,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: otpController,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                           keyboardType: TextInputType.number,
                           maxLength: 6,
                           decoration: InputDecoration(
                             counterText: '',
-                            prefixIcon: const Icon(Icons.pin_outlined, color: Colors.grey),
+                            prefixIcon: const Icon(Icons.pin_outlined),
                             hintText: 'Enter 6-digit code',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                            fillColor: isDark ? const Color(0xFF0F1115) : const Color(0xFFF1F5F9),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -310,17 +323,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       ] else if (currentStep == 3) ...[
                         Text(
                           'Code verified successfully! Enter your new password.',
-                          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                          style: TextStyle(
+                            color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: newPasswordController,
                           obscureText: true,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
+                            prefixIcon: const Icon(Icons.lock_outline),
                             hintText: 'New password',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                            fillColor: isDark ? const Color(0xFF0F1115) : const Color(0xFFF1F5F9),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -336,11 +352,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: confirmPasswordController,
                           obscureText: true,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
+                            prefixIcon: const Icon(Icons.lock_outline),
                             hintText: 'Confirm new password',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                            fillColor: isDark ? const Color(0xFF0F1115) : const Color(0xFFF1F5F9),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -372,7 +388,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF5252),
+                    backgroundColor: const Color(0xFFFF7E29),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -386,10 +402,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           if (dialogFormKey.currentState!.validate()) {
                             if (currentStep == 1) {
-                              // Verify if user email exists
                               final exists = await AuthService.userExists(emailController.text);
                               if (exists) {
-                                // Generate mock OTP
                                 final random = DateTime.now().millisecond;
                                 generatedOtp = (100000 + (random % 900000)).toString();
                                 verifiedEmail = emailController.text.trim().toLowerCase();
@@ -489,7 +503,7 @@ class _LoginScreenState extends State<LoginScreen> {
           setDialogState(() {
             enabledEmails = list;
             if (enabledEmails.isEmpty) {
-              isSetupMode = true; // Auto-setup if no biometrics are enrolled
+              isSetupMode = true; 
             }
           });
         } catch (_) {}
@@ -504,6 +518,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       barrierDismissible: !isScanning,
       builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (context, setDialogState) {
             if (enabledEmails.isEmpty && !isSetupMode) {
@@ -549,18 +564,22 @@ class _LoginScreenState extends State<LoginScreen> {
             }
 
             return AlertDialog(
-              backgroundColor: const Color(0xFF161920),
+              backgroundColor: isDark ? const Color(0xFF161920) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2D323E)),
+                side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.fingerprint, color: Color(0xFFFF5252), size: 24),
+                  const Icon(Icons.fingerprint, color: Color(0xFFFF7E29), size: 24),
                   const SizedBox(width: 12),
                   Text(
                     isSetupMode ? 'Setup Fingerprint' : 'Biometric Login',
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -591,21 +610,27 @@ class _LoginScreenState extends State<LoginScreen> {
                           Text(
                             'Select account and tap scanner to authenticate:',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                            style: TextStyle(
+                              color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           ...enabledEmails.map((email) {
                             return Card(
-                              color: const Color(0xFF1E222B),
+                              color: isDark ? const Color(0xFF1E222B) : const Color(0xFFF8FAFC),
                               margin: const EdgeInsets.symmetric(vertical: 4),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: const BorderSide(color: Color(0xFF2D323E)),
+                                  borderRadius: BorderRadius.circular(8),
+                                  side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
                               ),
                               child: ListTile(
-                                leading: const Icon(Icons.account_circle_outlined, color: Colors.grey),
-                                title: Text(email, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                                trailing: const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 12),
+                                leading: const Icon(Icons.account_circle_outlined),
+                                title: Text(
+                                  email,
+                                  style: TextStyle(color: isDark ? Colors.white : const Color(0xFF1E293B), fontSize: 13),
+                                ),
+                                trailing: const Icon(Icons.arrow_forward_ios, size: 12),
                                 onTap: () {
                                   startFingerprintScan(email);
                                 },
@@ -620,8 +645,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               isSetupMode = true;
                             });
                           },
-                          icon: const Icon(Icons.add, size: 16, color: Color(0xFF3B82F6)),
-                          label: const Text('Setup new fingerprint', style: TextStyle(color: Color(0xFF3B82F6), fontSize: 13)),
+                          icon: const Icon(Icons.add, size: 16, color: Color(0xFFFF7E29)),
+                          label: const Text('Setup new fingerprint', style: TextStyle(color: Color(0xFFFF7E29), fontSize: 13)),
                         )
                       ] else if (isSetupMode && !isScanning) ...[
                         Form(
@@ -631,12 +656,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Text(
                                 'Authorize fingerprint setup with account credentials:',
-                                style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                                style: TextStyle(
+                                  color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                                  fontSize: 13,
+                                ),
                               ),
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: authEmailController,
-                                style: const TextStyle(color: Colors.white, fontSize: 13),
+                                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13),
                                 decoration: const InputDecoration(
                                   hintText: 'Email/Username',
                                   prefixIcon: Icon(Icons.person_outline, size: 18),
@@ -647,7 +675,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextFormField(
                                 controller: authPasswordController,
                                 obscureText: true,
-                                style: const TextStyle(color: Colors.white, fontSize: 13),
+                                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13),
                                 decoration: const InputDecoration(
                                   hintText: 'Password',
                                   prefixIcon: Icon(Icons.lock_outline, size: 18),
@@ -661,7 +689,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     Expanded(
                                       child: OutlinedButton(
                                         style: OutlinedButton.styleFrom(
-                                          side: const BorderSide(color: Color(0xFF2D323E)),
+                                          side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                         ),
                                         onPressed: () {
@@ -669,14 +697,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                             isSetupMode = false;
                                           });
                                         },
-                                        child: const Text('Back', style: TextStyle(color: Colors.white)),
+                                        child: Text('Back', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                                       ),
                                     ),
                                   if (enabledEmails.isNotEmpty) const SizedBox(width: 8),
                                   Expanded(
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFFFF5252),
+                                        backgroundColor: const Color(0xFFFF7E29),
                                         foregroundColor: Colors.white,
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                       ),
@@ -708,10 +736,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             Text(
                               statusMessage,
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                color: isDark ? Colors.white : const Color(0xFF1E293B),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                             const SizedBox(height: 24),
-                            // pulsating fingerprint scanning circle
                             Stack(
                               alignment: Alignment.center,
                               children: [
@@ -720,8 +751,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   height: 100,
                                   child: CircularProgressIndicator(
                                     value: scanProgress,
-                                    color: const Color(0xFFFF5252),
-                                    backgroundColor: const Color(0xFF2D323E),
+                                    color: const Color(0xFFFF7E29),
+                                    backgroundColor: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0),
                                     strokeWidth: 4,
                                   ),
                                 ),
@@ -729,13 +760,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   width: 80,
                                   height: 80,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF5252).withOpacity(0.1 + (scanProgress * 0.2)),
+                                    color: const Color(0xFFFF7E29).withOpacity(0.1 + (scanProgress * 0.2)),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
                                     Icons.fingerprint,
                                     size: 48,
-                                    color: Color(0xFFFF5252),
+                                    color: Color(0xFFFF7E29),
                                   ),
                                 ),
                               ],
@@ -781,6 +812,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       barrierDismissible: true,
       builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (context, setDialogState) {
             scanTimer ??= Timer.periodic(const Duration(milliseconds: 50), (timer) {
@@ -796,7 +828,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 scannedIp = ip;
               });
 
-              // Simulate connection check
               Future.delayed(const Duration(milliseconds: 1200), () async {
                 final success = await controller.setEsp32Ip(ip);
                 if (context.mounted) {
@@ -806,7 +837,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       content: Text(
                         success
                             ? 'Successfully connected to ESP32 at $ip!'
-                            : 'Failed to connect to ESP32 at $ip. Falling back to Simulation Mode.',
+                            : 'Failed to connect to ESP32 at $ip. Reverted to simulation.',
                       ),
                       backgroundColor: success ? Colors.green[800] : Colors.orange[800],
                     ),
@@ -816,18 +847,22 @@ class _LoginScreenState extends State<LoginScreen> {
             }
 
             return AlertDialog(
-              backgroundColor: const Color(0xFF161920),
+              backgroundColor: isDark ? const Color(0xFF161920) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2D323E)),
+                side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.qr_code_scanner, color: Color(0xFFFF5252)),
+                  const Icon(Icons.qr_code_scanner, color: Color(0xFFFF7E29)),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Scan ESP32 QR Code',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -840,11 +875,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Align the ESP32 connection QR code within the viewfinder frame.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                        style: TextStyle(
+                          color: isDark ? Colors.white.withOpacity(0.7) : const Color(0xFF64748B),
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       
-                      // Simulated Camera Viewfinder
                       Container(
                         width: 180,
                         height: 180,
@@ -858,29 +895,28 @@ class _LoginScreenState extends State<LoginScreen> {
                             Positioned(
                               top: 8, left: 8,
                               child: Container(width: 16, height: 16, decoration: const BoxDecoration(
-                                border: Border(top: BorderSide(color: Color(0xFFFF5252), width: 3), left: BorderSide(color: Color(0xFFFF5252), width: 3)),
+                                border: Border(top: BorderSide(color: Color(0xFFFF7E29), width: 3), left: BorderSide(color: Color(0xFFFF7E29), width: 3)),
                               )),
                             ),
                             Positioned(
                               top: 8, right: 8,
                               child: Container(width: 16, height: 16, decoration: const BoxDecoration(
-                                border: Border(top: BorderSide(color: Color(0xFFFF5252), width: 3), right: BorderSide(color: Color(0xFFFF5252), width: 3)),
+                                border: Border(top: BorderSide(color: Color(0xFFFF7E29), width: 3), right: BorderSide(color: Color(0xFFFF7E29), width: 3)),
                               )),
                             ),
                             Positioned(
                               bottom: 8, left: 8,
                               child: Container(width: 16, height: 16, decoration: const BoxDecoration(
-                                border: Border(bottom: BorderSide(color: Color(0xFFFF5252), width: 3), left: BorderSide(color: Color(0xFFFF5252), width: 3)),
+                                border: Border(bottom: BorderSide(color: Color(0xFFFF7E29), width: 3), left: BorderSide(color: Color(0xFFFF7E29), width: 3)),
                               )),
                             ),
                             Positioned(
                               bottom: 8, right: 8,
                               child: Container(width: 16, height: 16, decoration: const BoxDecoration(
-                                border: Border(bottom: BorderSide(color: Color(0xFFFF5252), width: 3), right: BorderSide(color: Color(0xFFFF5252), width: 3)),
+                                border: Border(bottom: BorderSide(color: Color(0xFFFF7E29), width: 3), right: BorderSide(color: Color(0xFFFF7E29), width: 3)),
                               )),
                             ),
                             
-                            // Laser line
                             Positioned(
                               top: 10 + laserOffset,
                               left: 10,
@@ -888,10 +924,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Container(
                                 height: 2,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFF5252),
+                                  color: const Color(0xFFFF7E29),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFFF5252).withOpacity(0.8),
+                                      color: const Color(0xFFFF7E29).withOpacity(0.8),
                                       blurRadius: 4,
                                       spreadRadius: 1,
                                     )
@@ -919,21 +955,21 @@ class _LoginScreenState extends State<LoginScreen> {
                         runSpacing: 8,
                         children: [
                           ActionChip(
-                            backgroundColor: const Color(0xFF1E222B),
-                            side: const BorderSide(color: Color(0xFF2D323E)),
-                            label: const Text('ESP32 Office (192.168.1.15)', style: TextStyle(color: Colors.white, fontSize: 11)),
+                            backgroundColor: isDark ? const Color(0xFF1E222B) : const Color(0xFFF1F5F9),
+                            side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
+                            label: const Text('ESP32 Office (192.168.1.15)', style: TextStyle(fontSize: 11)),
                             onPressed: () => processQr('192.168.1.15'),
                           ),
                           ActionChip(
-                            backgroundColor: const Color(0xFF1E222B),
-                            side: const BorderSide(color: Color(0xFF2D323E)),
-                            label: const Text('ESP32 Lab (192.168.1.45)', style: TextStyle(color: Colors.white, fontSize: 11)),
+                            backgroundColor: isDark ? const Color(0xFF1E222B) : const Color(0xFFF1F5F9),
+                            side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
+                            label: const Text('ESP32 Lab (192.168.1.45)', style: TextStyle(fontSize: 11)),
                             onPressed: () => processQr('192.168.1.45'),
                           ),
                           ActionChip(
-                            backgroundColor: const Color(0xFF1E222B),
-                            side: const BorderSide(color: Color(0xFF2D323E)),
-                            label: const Text('ESP32 Home (192.168.4.1)', style: TextStyle(color: Colors.white, fontSize: 11)),
+                            backgroundColor: isDark ? const Color(0xFF1E222B) : const Color(0xFFF1F5F9),
+                            side: BorderSide(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
+                            label: const Text('ESP32 Home (192.168.4.1)', style: TextStyle(fontSize: 11)),
                             onPressed: () => processQr('192.168.4.1'),
                           ),
                         ],
@@ -959,7 +995,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFF5252)),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFF7E29)),
                       ),
                     ],
                   ],
@@ -988,7 +1024,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _isSigningIn = true;
       });
 
-      // Query standard local database
       final success = await AuthService.authenticateUser(
         _emailController.text,
         _passwordController.text,
@@ -1068,486 +1103,449 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Widget _buildInputLabel(BuildContext context, String text) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Text(
+      text,
+      style: TextStyle(
+        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _buildFormCard(BuildContext context, FireGuardController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 420),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF11161D) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark ? const Color(0xFF1D2430) : const Color(0xFFE2E8F0),
+          width: 1.5,
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  _isSignUpMode ? Icons.person_add_outlined : Icons.shield_outlined,
+                  color: const Color(0xFFFF7E29),
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  _isSignUpMode ? 'Create Account' : 'Sign In',
+                  style: TextStyle(
+                    color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            
+            if (_isSignUpMode) ...[
+              _buildInputLabel(context, 'Full Name'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _nameController,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+                decoration: const InputDecoration(
+                  hintText: 'John Doe',
+                ),
+                validator: (value) {
+                  if (_isSignUpMode && (value == null || value.isEmpty)) {
+                    return 'Please enter your full name';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 18),
+            ],
+            
+            _buildInputLabel(context, 'Email Address'),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+              decoration: const InputDecoration(
+                hintText: 'you@example.com',
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your email';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 18),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildInputLabel(context, 'Password'),
+                if (!_isSignUpMode)
+                  GestureDetector(
+                    onTap: () => _showForgotPasswordDialog(context),
+                    child: const Text(
+                      'Forgot password?',
+                      style: TextStyle(
+                        color: Color(0xFFFF7E29),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: _isSignUpMode ? 'Min. 6 characters' : 'Enter your password',
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    size: 18,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your password';
+                }
+                if (value.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 18),
+            
+            if (_isSignUpMode) ...[
+              _buildInputLabel(context, 'Confirm Password'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _confirmPasswordController,
+                obscureText: _obscureConfirmPassword,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Repeat password',
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      size: 18,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscureConfirmPassword = !_obscureConfirmPassword;
+                      });
+                    },
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please confirm your password';
+                  }
+                  if (value != _passwordController.text) {
+                    return 'Passwords do not match';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
+            
+            Container(
+              width: double.infinity,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF8E3C), Color(0xFFF4511E)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+              ),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: _isSigningIn
+                    ? null
+                    : () => _isSignUpMode ? _handleSignUp(controller) : _handleSignIn(controller),
+                child: _isSigningIn
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : Text(
+                        _isSignUpMode ? 'Create Account' : 'Sign In',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<FireGuardController>(context);
-    final bool isOnline = controller.isConnected && !controller.isSimulationMode;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isOnline = controller.isConnected && !controller.isSimulationMode;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1115), 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 32),
-              
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE53935).withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: const Color(0xFFE53935).withOpacity(0.3),
-                    width: 1.5,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.local_fire_department,
-                  color: Color(0xFFFF5252),
-                  size: 32,
+      body: Stack(
+        children: [
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 400),
+            left: _isSignUpMode ? null : -120,
+            right: _isSignUpMode ? -120 : null,
+            top: _isSignUpMode ? 180 : 120,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFFF7E29).withOpacity(0.20),
+                    const Color(0xFFFF7E29).withOpacity(0.04),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.45, 1.0],
                 ),
               ),
-              const SizedBox(height: 24),
-              
-              const Text(
-                'FireGuard control panel',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Smart fire detection & suppression system',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.5),
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isOnline 
-                      ? const Color(0xFF003322) 
-                      : const Color(0xFF1E222B),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: isOnline 
-                        ? const Color(0xFF00E676).withOpacity(0.2) 
-                        : const Color(0xFF2D323E),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+            ),
+          ),
+          
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Container(
-                      width: 8,
-                      height: 8,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
-                        color: isOnline ? const Color(0xFF00E676) : Colors.orange,
-                        shape: BoxShape.circle,
+                        color: const Color(0xFFFF7E29),
+                        borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: isOnline ? const Color(0xFF00E676).withOpacity(0.5) : Colors.orange.withOpacity(0.5),
-                            blurRadius: 6,
-                            spreadRadius: 1,
+                            color: const Color(0xFFFF7E29).withOpacity(0.4),
+                            blurRadius: 18,
+                            spreadRadius: 2,
                           ),
                         ],
                       ),
+                      child: const Icon(
+                        Icons.local_fire_department_outlined,
+                        color: Colors.white,
+                        size: 32,
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 20),
+                    
                     Text(
-                      isOnline ? 'ESP32 device online' : 'ESP32 simulation mode',
+                      'FireGuard Pro',
                       style: TextStyle(
-                        color: isOnline ? const Color(0xFF00E676) : Colors.orange,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFFFF7E29),
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                        shadows: isDark ? [
+                          Shadow(
+                            color: const Color(0xFFFF7E29).withOpacity(0.3),
+                            blurRadius: 10,
+                          )
+                        ] : null,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Hide role toggle tabs in Sign Up mode
-              if (!_isSignUpMode) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _isAdminSelected = true;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            color: _isAdminSelected 
-                                ? Colors.white.withOpacity(0.04) 
-                                : Colors.transparent,
-                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(10)),
-                            border: Border.all(
-                              color: _isAdminSelected ? Colors.white : const Color(0xFF2D323E),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.shield_outlined,
-                                color: _isAdminSelected ? Colors.white : Colors.grey[600],
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Admin',
-                                style: TextStyle(
-                                  color: _isAdminSelected ? Colors.white : Colors.grey[600],
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _isAdminSelected = false;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            color: !_isAdminSelected 
-                                ? Colors.white.withOpacity(0.04) 
-                                : Colors.transparent,
-                            borderRadius: const BorderRadius.horizontal(right: Radius.circular(10)),
-                            border: Border.all(
-                              color: !_isAdminSelected ? Colors.white : const Color(0xFF2D323E),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.visibility_outlined,
-                                color: !_isAdminSelected ? Colors.white : Colors.grey[600],
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Viewer',
-                                style: TextStyle(
-                                  color: !_isAdminSelected ? Colors.white : Colors.grey[600],
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-              ],
-
-              Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Username or email',
+                    const SizedBox(height: 6),
+                    
+                    Text(
+                      _isSignUpMode
+                          ? 'Create your monitoring account'
+                          : 'Fire Detection & Water Dispenser System',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _emailController,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.person_outline, color: Colors.grey[500]),
-                        hintText: 'admin@fireguard.local',
-                        hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your username or email';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    const Text(
-                      'Password',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.lock_outline, color: Colors.grey[500]),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: Colors.grey[500],
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
-                        ),
-                        hintText: 'Enter your password',
-                        hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password';
-                        }
-                        if (value.length < 6) {
-                          return 'Password must be at least 6 characters';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Confirm Password (Signup only)
-                    if (_isSignUpMode) ...[
-                      const Text(
-                        'Confirm Password',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                    const SizedBox(height: 28),
+                    
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isOnline 
+                            ? const Color(0xFF064E3B).withOpacity(0.2) 
+                            : (isDark ? const Color(0xFF1E222B) : const Color(0xFFF1F5F9)),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: isOnline 
+                              ? const Color(0xFF10B981).withOpacity(0.3) 
+                              : (isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
+                          width: 1,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _confirmPasswordController,
-                        obscureText: _obscureConfirmPassword,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.lock_outline, color: Colors.grey[500]),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              color: Colors.grey[500],
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscureConfirmPassword = !_obscureConfirmPassword;
-                              });
-                            },
-                          ),
-                          hintText: 'Confirm your password',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please confirm your password';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Remember Me & Forgot Password (Login only)
-                    if (!_isSignUpMode)
-                      Row(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Theme(
-                            data: ThemeData(
-                              unselectedWidgetColor: const Color(0xFF2D323E),
-                            ),
-                            child: Checkbox(
-                              value: _rememberMe,
-                              activeColor: const Color(0xFFFF5252),
-                              checkColor: Colors.white,
-                              onChanged: (val) {
-                                setState(() {
-                                  _rememberMe = val ?? false;
-                                });
-                              },
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: isOnline ? const Color(0xFF10B981) : Colors.orange,
+                              shape: BoxShape.circle,
                             ),
                           ),
-                          const Text(
-                            'Remember this device',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () => _showForgotPasswordDialog(context),
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(color: Color(0xFF3B82F6), fontSize: 13),
+                          const SizedBox(width: 8),
+                          Text(
+                            isOnline ? 'ESP32 Device Online' : 'Simulation Active',
+                            style: TextStyle(
+                              color: isOnline ? const Color(0xFF10B981) : Colors.orange,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                    const SizedBox(height: 16),
-
-                    // Sign In / Sign Up Main Action Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFC62828), 
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                    ),
+                    const SizedBox(height: 28),
+                    
+                    _buildFormCard(context, controller),
+                    const SizedBox(height: 24),
+                    
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _isSignUpMode = !_isSignUpMode;
+                          _formKey.currentState?.reset();
+                          _emailController.clear();
+                          _passwordController.clear();
+                          _confirmPasswordController.clear();
+                          _nameController.clear();
+                        });
+                      },
+                      child: RichText(
+                        text: TextSpan(
+                          text: _isSignUpMode ? 'Already have an account? ' : "Don't have an account? ",
+                          style: TextStyle(
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            fontSize: 14,
                           ),
-                          elevation: 0,
-                        ),
-                        onPressed: _isSigningIn
-                            ? null
-                            : () => _isSignUpMode ? _handleSignUp(controller) : _handleSignIn(controller),
-                        child: _isSigningIn
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(_isSignUpMode ? Icons.person_add : Icons.login, size: 20),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    _isSignUpMode ? 'Create account' : 'Sign in',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ],
+                          children: [
+                            TextSpan(
+                              text: _isSignUpMode ? 'Sign in' : 'Create one',
+                              style: const TextStyle(
+                                color: Color(0xFFFF7E29),
+                                fontWeight: FontWeight.bold,
                               ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Switch Account mode text
-              Center(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _isSignUpMode = !_isSignUpMode;
-                      _formKey.currentState?.reset();
-                      _emailController.clear();
-                      _passwordController.clear();
-                      _confirmPasswordController.clear();
-                    });
-                  },
-                  child: RichText(
-                    text: TextSpan(
-                      text: _isSignUpMode ? 'Already have an account? ' : "Don't have an account? ",
-                      style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        TextSpan(
-                          text: _isSignUpMode ? 'Sign In' : 'Create Account',
-                          style: const TextStyle(
-                            color: Color(0xFF3B82F6),
-                            fontWeight: FontWeight.bold,
+                        const SizedBox(width: 24),
+                        Expanded(child: Divider(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0))),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Text(
+                            'ADVANCED PAIRING & SECURITY',
+                            style: TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.0),
                           ),
+                        ),
+                        Expanded(child: Divider(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0))),
+                        const SizedBox(width: 24),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildActionIcon(
+                          icon: Icons.fingerprint,
+                          tooltip: 'Biometric login',
+                          onPressed: () => _showBiometricDialog(context),
+                        ),
+                        const SizedBox(width: 20),
+                        _buildActionIcon(
+                          icon: Icons.qr_code_scanner_outlined,
+                          tooltip: 'Scan ESP32 QR Connection',
+                          onPressed: () => _showQrScannerDialog(context, controller),
+                        ),
+                        const SizedBox(width: 20),
+                        _buildActionIcon(
+                          icon: Icons.settings_ethernet,
+                          tooltip: 'Connect ESP32 via manual IP',
+                          onPressed: () => _showPairEspDialog(context, controller),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-
-              Row(
-                children: [
-                  const Expanded(child: Divider(color: Color(0xFF2D323E), thickness: 1)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(
-                      'or continue with',
-                      style: TextStyle(color: Colors.white.withOpacity(0.25), fontSize: 12),
-                    ),
-                  ),
-                  const Expanded(child: Divider(color: Color(0xFF2D323E), thickness: 1)),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Biometric & QR Actions
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: Color(0xFF2D323E)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => _showBiometricDialog(context),
-                      icon: const Icon(Icons.fingerprint, size: 20, color: Colors.grey),
-                      label: const Text('Biometric'),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: Color(0xFF2D323E)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => _showQrScannerDialog(context, controller),
-                      icon: const Icon(Icons.qr_code_scanner_outlined, size: 20, color: Colors.grey),
-                      label: const Text('QR pair'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-
-              GestureDetector(
-                onTap: () => _showPairEspDialog(context, controller),
-                child: RichText(
-                  text: const TextSpan(
-                    text: 'New device? ',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                    children: [
-                      TextSpan(
-                        text: 'Pair your ESP32',
-                        style: TextStyle(
-                          color: Color(0xFF3B82F6),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionIcon({required IconData icon, required String tooltip, required VoidCallback onPressed}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E222B) : const Color(0xFFF1F5F9),
+        shape: BoxShape.circle,
+        border: Border.all(color: isDark ? const Color(0xFF2D323E) : const Color(0xFFE2E8F0)),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: const Color(0xFFFF7E29), size: 20),
+        tooltip: tooltip,
+        onPressed: onPressed,
       ),
     );
   }
